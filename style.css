@@ -234,6 +234,15 @@ button {
     color: inherit;
 }
 
+:where(a, button, [tabindex]):focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 4px;
+}
+
+.mobile-donation-cta {
+    display: none;
+}
+
 ul {
     list-style: none;
 }
@@ -2003,6 +2012,14 @@ html[data-theme="dark"] .theme-toggle .icon-sun {
     color: #ffffff;
 }
 
+.c-tiktok {
+    background: #111111;
+    color: #ffffff;
+}
+html[data-theme="dark"] .c-tiktok {
+    background: #252525;
+}
+
 .c-text {
     flex: 1;
 }
@@ -2382,6 +2399,15 @@ html[data-theme="dark"] .theme-toggle .icon-sun {
     box-shadow: 0 12px 30px rgba(221, 42, 123, 0.5);
 }
 
+.float-tiktok {
+    background: #111111;
+    color: #ffffff;
+}
+.float-tiktok:hover {
+    transform: scale(1.1);
+    box-shadow: 0 12px 30px rgba(37, 244, 238, 0.22);
+}
+
 .float-tooltip {
     position: absolute;
     right: calc(100% + 12px);
@@ -2398,7 +2424,10 @@ html[data-theme="dark"] .theme-toggle .icon-sun {
     transition: all var(--transition-fast);
     pointer-events: none;
 }
-.float-ig:hover .float-tooltip {
+.float-ig:hover .float-tooltip,
+.float-ig:focus-visible .float-tooltip,
+.float-tiktok:hover .float-tooltip,
+.float-tiktok:focus-visible .float-tooltip {
     opacity: 1;
     visibility: visible;
 }
@@ -2637,6 +2666,139 @@ html[data-theme="dark"] .theme-toggle .icon-sun {
 @media (max-width: 768px) {
     :root {
         --nav-height: 70px;
+    }
+
+    body {
+        padding-bottom: calc(76px + env(safe-area-inset-bottom));
+    }
+
+    .mobile-donation-cta {
+        position: fixed;
+        left: 16px;
+        right: 16px;
+        bottom: calc(12px + env(safe-area-inset-bottom));
+        z-index: 980;
+        min-height: 52px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 12px 20px;
+        border-radius: var(--radius-md);
+        background: var(--primary);
+        color: #ffffff;
+        font-size: 0.94rem;
+        font-weight: 800;
+        box-shadow: 0 8px 24px rgba(5, 150, 105, 0.28);
+    }
+
+    .mobile-donation-cta:active {
+        background: var(--primary-dark);
+    }
+
+    .floating-container {
+        bottom: calc(78px + env(safe-area-inset-bottom));
+        right: 16px;
+        gap: 10px;
+    }
+
+    .float-btn {
+        width: 48px;
+        height: 48px;
+    }
+
+    .gallery-filters {
+        justify-content: flex-start;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overscroll-behavior-inline: contain;
+        padding: 4px 2px 12px;
+        margin-inline: -4vw;
+        padding-inline: 4vw;
+        scrollbar-width: thin;
+    }
+
+    .gallery-filter-btn {
+        flex: 0 0 auto;
+        min-height: 44px;
+    }
+
+    .gallery-item {
+        min-height: 250px;
+    }
+
+    .gallery-overlay {
+        opacity: 1;
+        padding: 18px;
+    }
+
+    .donation-header {
+        margin-bottom: 30px;
+    }
+
+    .donation-box.qris-box {
+        border-color: rgba(16, 185, 129, 0.3);
+    }
+
+    .qris-poster-btn {
+        padding: 8px;
+    }
+
+    .qris-action-btn {
+        min-height: 48px;
+        font-size: 0.92rem;
+    }
+
+    .qris-step-item {
+        padding: 12px;
+    }
+
+    .lightbox-container {
+        width: calc(100% - 24px);
+        max-height: calc(100dvh - 24px - env(safe-area-inset-bottom));
+        overflow-y: auto;
+    }
+
+    .lightbox-media-wrap {
+        height: min(58vh, 520px);
+    }
+
+    .lightbox-close,
+    .lightbox-btn {
+        width: 44px;
+        height: 44px;
+    }
+
+    .lightbox-modal {
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .faq-trigger {
+        min-height: 60px;
+        padding: 18px 20px;
+    }
+
+    .contact-card {
+        min-height: 72px;
+    }
+
+    .mobile-donation-cta ~ .toast-container {
+        top: calc(16px + env(safe-area-inset-top));
+        left: 16px;
+        right: 16px;
+    }
+
+    .donation-section {
+        scroll-margin-top: calc(var(--nav-height) + 14px);
+    }
+
+    .mobile-donation-cta {
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .mobile-donation-cta:hover {
+        background: var(--primary-dark);
+        color: #ffffff;
     }
 
     .section {
