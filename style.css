@@ -260,8 +260,6 @@ section[id], header[id], main[id] {
 .section {
     padding: 120px 0;
     position: relative;
-    content-visibility: auto;
-    contain-intrinsic-size: auto 640px;
 }
 
 .section-header {

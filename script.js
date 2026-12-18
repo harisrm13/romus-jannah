@@ -66,14 +66,44 @@ document.addEventListener("DOMContentLoaded", function () {
         })
     );
 
-    let cachedSectionOffsets = [];
     let cachedMaxScroll = 0;
 
     function updateScrollMetrics() {
         cachedMaxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 0);
-        cachedSectionOffsets = Array.from(sections)
-            .filter(function (s) { return navSectionIds.has(s.getAttribute("id")); })
-            .map(function (s) { return { id: s.getAttribute("id"), top: s.offsetTop }; });
+    }
+
+    function getNavSections() {
+        return Array.from(sections).filter(function (section) {
+            return navSectionIds.has(section.getAttribute("id"));
+        });
+    }
+
+    function scrollToSection(section) {
+        const navbarOffset = navbar ? navbar.getBoundingClientRect().height : 0;
+        const targetTop = window.scrollY + section.getBoundingClientRect().top - navbarOffset - 16;
+        const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        window.scrollTo({
+            top: Math.max(targetTop, 0),
+            behavior: prefersReducedMotion ? "auto" : "smooth"
+        });
+    }
+
+    function handleNavLinkClick(event) {
+        const href = event.currentTarget.getAttribute("href");
+        if (!href || href.charAt(0) !== "#") return;
+
+        const target = document.getElementById(decodeURIComponent(href.slice(1)));
+        if (!target || target.tagName !== "SECTION") return;
+
+        event.preventDefault();
+        closeMobileMenu();
+        history.pushState(null, "", href);
+
+        // Wait one frame so closing the mobile drawer restores the page layout first.
+        window.requestAnimationFrame(function () {
+            scrollToSection(target);
+        });
     }
 
     let scrollTicking = false;
@@ -95,18 +125,19 @@ document.addEventListener("DOMContentLoaded", function () {
             backToTop.classList.toggle("active", y > 350);
         }
 
-        if (cachedSectionOffsets.length > 0) {
-            const scrollPosition = y + 140;
-            let activeSectionId = cachedSectionOffsets[0].id;
+        const navSections = getNavSections();
+        if (navSections.length > 0) {
+            const activationLine = (navbar ? navbar.getBoundingClientRect().height : 0) + 24;
+            let activeSectionId = navSections[0].id;
 
-            for (let i = 0; i < cachedSectionOffsets.length; i++) {
-                if (scrollPosition >= cachedSectionOffsets[i].top) {
-                    activeSectionId = cachedSectionOffsets[i].id;
+            navSections.forEach(function (section) {
+                if (section.getBoundingClientRect().top <= activationLine) {
+                    activeSectionId = section.id;
                 }
-            }
+            });
 
             if (cachedMaxScroll > 0 && y >= cachedMaxScroll - 40) {
-                activeSectionId = cachedSectionOffsets[cachedSectionOffsets.length - 1].id;
+                activeSectionId = navSections[navSections.length - 1].id;
             }
 
             navLinks.forEach(function (link) {
@@ -177,12 +208,10 @@ document.addEventListener("DOMContentLoaded", function () {
         navBackdrop.addEventListener("click", closeMobileMenu);
     }
 
-    // Close when clicking any nav link
+    // Close the drawer and scroll after the page has unlocked.
     const allNavAnchors = document.querySelectorAll(".nav-menu a");
     allNavAnchors.forEach(function (anchor) {
-        anchor.addEventListener("click", function () {
-            closeMobileMenu();
-        });
+        anchor.addEventListener("click", handleNavLinkClick);
     });
 
     // Close on Escape key
