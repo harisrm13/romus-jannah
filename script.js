@@ -81,12 +81,21 @@ document.addEventListener("DOMContentLoaded", function () {
     function scrollToSection(section) {
         const navbarOffset = navbar ? navbar.getBoundingClientRect().height : 0;
         const targetTop = window.scrollY + section.getBoundingClientRect().top - navbarOffset - 16;
-        const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
         window.scrollTo({
             top: Math.max(targetTop, 0),
-            behavior: prefersReducedMotion ? "auto" : "smooth"
+            behavior: "instant"
         });
+    }
+
+    function scrollToCurrentHash() {
+        if (!window.location.hash) return;
+
+        const targetId = decodeURIComponent(window.location.hash.slice(1));
+        const target = document.getElementById(targetId);
+        if (target && target.tagName === "SECTION") {
+            scrollToSection(target);
+        }
     }
 
     function handleNavLinkClick(event) {
@@ -97,14 +106,28 @@ document.addEventListener("DOMContentLoaded", function () {
         if (!target || target.tagName !== "SECTION") return;
 
         event.preventDefault();
-        closeMobileMenu();
+        if (navMenu && navMenu.contains(event.currentTarget)) {
+            closeMobileMenu();
+        }
         history.pushState(null, "", href);
 
-        // Wait one frame so closing the mobile drawer restores the page layout first.
+        // Unlock the page before measuring the destination in the mobile drawer.
         window.requestAnimationFrame(function () {
             scrollToSection(target);
         });
     }
+
+    document.querySelectorAll('a[href^="#"]:not(.skip-link)').forEach(function (anchor) {
+        anchor.addEventListener("click", handleNavLinkClick);
+    });
+
+    window.addEventListener("popstate", function () {
+        window.requestAnimationFrame(scrollToCurrentHash);
+    });
+
+    window.addEventListener("hashchange", function () {
+        window.requestAnimationFrame(scrollToCurrentHash);
+    });
 
     let scrollTicking = false;
 
@@ -207,12 +230,6 @@ document.addEventListener("DOMContentLoaded", function () {
     if (navBackdrop) {
         navBackdrop.addEventListener("click", closeMobileMenu);
     }
-
-    // Close the drawer and scroll after the page has unlocked.
-    const allNavAnchors = document.querySelectorAll(".nav-menu a");
-    allNavAnchors.forEach(function (anchor) {
-        anchor.addEventListener("click", handleNavLinkClick);
-    });
 
     // Close on Escape key
     window.addEventListener("keydown", function (e) {
